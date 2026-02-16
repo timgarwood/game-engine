@@ -4,6 +4,7 @@
 #include <vector>
 #include "vector.h"
 #include "matrix.h"
+#include <string>
 
 class btRigidBody;
 
@@ -16,9 +17,17 @@ public:
     // get the vertex buffer indices to render
     virtual const std::vector<int> &GetIndices() = 0;
 
+    virtual void ApplyForce(Vector3f force) = 0;
+
     virtual Matrix4f GetRotation() = 0;
 
     virtual Vector3f GetPosition() = 0;
+
+    virtual Vector3f GetForward() = 0;
+
+    virtual Vector3f GetUp() = 0;
+
+    virtual Vector3f GetRight() = 0;
 
     virtual void SetMass(float mass) = 0;
 
@@ -37,6 +46,9 @@ public:
     virtual void SetColor(Vector3f color) = 0;
 
     virtual Vector3f GetColor() = 0;
+
+    virtual void SetName(const std::string &name) = 0;
+    virtual std::string GetName() = 0;
 };
 
 #endif

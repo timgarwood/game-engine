@@ -31,7 +31,8 @@ void DebugSceneFactory::LoadScene(const string &filename)
     DebugSceneData debugSceneData = parser.LoadDebugSceneData(filename);
 
     Camera::Instance()->SetPosition(debugSceneData.cameraPosition);
-    Camera::Instance()->SetLookAt(debugSceneData.cameraLookAt);
+    Camera::Instance()->SetForward(debugSceneData.cameraForward);
+    Camera::Instance()->SetUp(debugSceneData.cameraUp);
 
     auto iter = debugSceneData.gameObjectDebugData.begin();
     for (; iter != debugSceneData.gameObjectDebugData.end(); ++iter)
@@ -41,6 +42,7 @@ void DebugSceneFactory::LoadScene(const string &filename)
         q3d->SetMass(iter->mass);
         q3d->SetStartRotation(iter->rotation.x, iter->rotation.y, iter->rotation.z);
         q3d->BuildRigidBody();
+        q3d->SetName(iter->name);
         GameWorld::Instance()->AddObject(q3d);
         BulletPhysicsEngine::Instance()->AddGameObject(q3d);
     }

@@ -9,6 +9,7 @@ Camera::Camera()
     m_position = Vector3f(0, 0, 0);
     m_angleX = 270;
     m_angleY = 0;
+    m_lookAtSet = false;
 }
 
 CameraIF *Camera::Instance()
@@ -24,11 +25,23 @@ CameraIF *Camera::Instance()
 void Camera::RotateX(float degrees)
 {
     m_angleX += degrees;
+    UpdateUVN();
 }
 
 void Camera::RotateY(float degrees)
 {
     m_angleY += degrees;
+    UpdateUVN();
+}
+
+void Camera::SetXRotation(float degrees)
+{
+    m_angleX = degrees;
+}
+
+void Camera::SetYRotation(float degrees)
+{
+    m_angleY = degrees;
 }
 
 void Camera::MoveForward(float mult)
@@ -64,10 +77,14 @@ void Camera::SetPosition(Vector3f position)
     m_position = position;
 }
 
-void Camera::SetLookAt(Vector3f target)
+void Camera::SetForward(Vector3f target)
 {
-    m_angleX = target.x;
-    m_angleY = target.y;
+    m_lookAt = target;
+}
+
+void Camera::SetUp(Vector3f up)
+{
+    m_up = up;
 }
 
 Vector3f Camera::GetPosition()
@@ -76,6 +93,35 @@ Vector3f Camera::GetPosition()
 }
 
 Matrix4f Camera::GetMatrix()
+{
+    float fov = 65.0f * 3.14159 / 180.0f;
+    float aspect_ratio = 480.0 / 640.0;
+
+    // these get mapped into the -1 to 1 range
+    // the rasterizer then controls which z values are visible
+    float zfar = 1000.0;
+    float znear = 1.0;
+
+    float a = -1 - ((2 * zfar * znear) / (znear - zfar));
+    float b = (2 * znear * zfar) / (znear - zfar);
+
+    Matrix4f perspectiveProjection = Matrix4f(1.0f / tanf(fov / 2.0f), 0, 0, 0,
+                                              0, 1 / (tanf(fov / 2.0f) * aspect_ratio), 0, 0,
+                                              0, 0, a, b,
+                                              0, 0, 1, 0);
+
+    Matrix4f translation(1, 0, 0, 0,
+                         0, 1, 0, 0,
+                         0, 0, 1, 0,
+                         0, 0, 0, 1);
+
+    Matrix4f cameraTransformation;
+    cameraTransformation.InitCameraTransform(m_position, m_lookAt, m_up);
+
+    return perspectiveProjection * cameraTransformation * translation;
+}
+
+void Camera::UpdateUVN()
 {
     Vector3f Yaxis(0.0f, 1.0f, 0.0f);
 
@@ -93,11 +139,6 @@ Matrix4f Camera::GetMatrix()
 
     m_lookAt = View;
 
-    m_up = View.Cross(U);
+    m_up = m_lookAt.Cross(U);
     m_up.Normalize();
-
-    Matrix4f cameraTransformation;
-    cameraTransformation.InitCameraTransform(m_position, View, m_up);
-
-    return cameraTransformation;
 }

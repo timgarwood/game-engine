@@ -15,6 +15,8 @@ private:
 
     virtual std::vector<GameObjectIF *> GetObjects();
 
+    virtual GameObjectIF *GetObjectByName(const std::string &name);
+
     std::vector<GameObjectIF *> m_objects;
 };
 

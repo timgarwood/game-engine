@@ -1,0 +1,102 @@
+{
+    "sceneData": {
+        "camera": {
+            "pos": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+            },
+            "forward": {
+                "x": 0,
+                "y": 0,
+                "z": 1
+            },
+            "up": {
+                "x": 0,
+                "y": 1,
+                "z": 0
+            }
+        },
+        "gameObjects": [
+            {
+                "pos": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                },
+                "dim": {
+                    "width": 50,
+                    "height": 0.1,
+                    "depth": 1000
+                },
+                "rot": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                },
+                "color": {
+                    "r": 0,
+                    "g": 0,
+                    "b": 1
+                },
+                "phy": {
+                    "mass": 0.0,
+                    "isDynamic": false
+                }
+            },
+            {
+                "name": "cameraTarget",
+                "pos": {
+                    "x": 0,
+                    "y": 1,
+                    "z": 0
+                },
+                "dim": {
+                    "width": 1,
+                    "height": 1,
+                    "depth": 1
+                },
+                "rot": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                },
+                "color": {
+                    "r": 1,
+                    "g": 0,
+                    "b": 0
+                },
+                "phy": {
+                    "mass": 15,
+                    "isDynamic": true
+                }
+            },
+            {
+                "pos": {
+                    "x": 2,
+                    "y": 1,
+                    "z": 4
+                },
+                "dim": {
+                    "width": 1,
+                    "height": 1,
+                    "depth": 1
+                },
+                "rot": {
+                    "x": 0,
+                    "y": 0,
+                    "z": 0
+                },
+                "color": {
+                    "r": 1,
+                    "g": 0,
+                    "b": 0
+                },
+                "phy": {
+                    "mass": 0.8,
+                    "isDynamic": true
+                }
+            }
+        ]
+    }
+}

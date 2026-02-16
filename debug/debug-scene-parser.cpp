@@ -23,10 +23,12 @@ DebugSceneData DebugSceneParser::LoadDebugSceneData(const std::string &filename)
     Json::Value sceneData = rootNode["sceneData"];
     Json::Value camera = sceneData["camera"];
     Json::Value cameraPos = camera["pos"];
-    Json::Value cameraLookAt = camera["lookAt"];
+    Json::Value cameraForward = camera["forward"];
+    Json::Value cameraUp = camera["up"];
     Json::Value gameObjects = sceneData["gameObjects"];
     debugSceneData.cameraPosition = Vector3f(cameraPos["x"].asFloat(), cameraPos["y"].asFloat(), cameraPos["z"].asFloat());
-    debugSceneData.cameraLookAt = Vector3f(cameraLookAt["x"].asFloat(), cameraLookAt["y"].asFloat(), cameraLookAt["z"].asFloat());
+    debugSceneData.cameraForward = Vector3f(cameraForward["x"].asFloat(), cameraForward["y"].asFloat(), cameraForward["z"].asFloat());
+    debugSceneData.cameraUp = Vector3f(cameraUp["x"].asFloat(), cameraUp["y"].asFloat(), cameraUp["z"].asFloat());
 
     int numGameObjects = int(gameObjects.size());
 
@@ -50,6 +52,7 @@ DebugSceneData DebugSceneParser::LoadDebugSceneData(const std::string &filename)
 
         godd.mass = gameObjectPhysNode["mass"].asFloat();
         godd.isDynamic = gameObjectPhysNode["isDynamic"].asBool();
+        godd.name = gameObjectNode["name"].asString();
 
         debugSceneData.gameObjectDebugData.push_back(godd);
     }

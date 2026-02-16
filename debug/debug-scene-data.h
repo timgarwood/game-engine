@@ -9,7 +9,8 @@ struct DebugSceneData
 {
     DebugSceneData();
     Vector3f cameraPosition;
-    Vector3f cameraLookAt;
+    Vector3f cameraForward;
+    Vector3f cameraUp;
     std::vector<GameObjectDebugData> gameObjectDebugData;
 };
 

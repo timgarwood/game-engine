@@ -17,9 +17,17 @@ public:
     // get the vertex buffer indices to render
     virtual const std::vector<int> &GetIndices();
 
+    virtual void ApplyForce(Vector3f force);
+
     virtual Matrix4f GetRotation();
 
     virtual Vector3f GetPosition();
+
+    virtual Vector3f GetForward();
+
+    virtual Vector3f GetUp();
+
+    virtual Vector3f GetRight();
 
     virtual void SetMass(float mass);
 
@@ -39,6 +47,9 @@ public:
 
     virtual Vector3f GetColor();
 
+    virtual void SetName(const std::string &name);
+    virtual std::string GetName();
+
 protected:
     std::vector<Vector3f> m_vertices;
     std::vector<int> m_indices;
@@ -50,6 +61,7 @@ protected:
     btCollisionShape *m_collisionShape;
     btRigidBody *m_rigidBody;
     Vector3f m_color;
+    std::string m_name;
 };
 
 #endif

@@ -4,5 +4,6 @@
 DebugSceneData::DebugSceneData()
 {
     memset(&cameraPosition, 0, sizeof(Vector3f));
-    memset(&cameraLookAt, 0, sizeof(Vector3f));
+    memset(&cameraForward, 0, sizeof(Vector3f));
+    memset(&cameraUp, 0, sizeof(Vector3f));
 }

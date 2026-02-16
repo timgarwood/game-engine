@@ -1,4 +1,5 @@
 #include "game-world.h"
+#include "game-object-if.h"
 #include <algorithm>
 
 using namespace std;
@@ -32,4 +33,18 @@ void GameWorld::RemoveObject(GameObjectIF *object)
 vector<GameObjectIF *> GameWorld::GetObjects()
 {
     return m_objects;
+}
+
+GameObjectIF *GameWorld::GetObjectByName(const string &name)
+{
+    auto iter = m_objects.begin();
+    for (; iter != m_objects.end(); ++iter)
+    {
+        if (name == (*iter)->GetName())
+        {
+            return *iter;
+        }
+    }
+
+    return NULL;
 }

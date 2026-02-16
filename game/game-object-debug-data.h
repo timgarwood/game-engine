@@ -3,6 +3,7 @@
 
 #include "vector.h"
 #include "matrix.h"
+#include <string>
 
 struct GameObjectDebugData
 {
@@ -21,6 +22,8 @@ struct GameObjectDebugData
 
     // color
     Vector3f color;
+
+    std::string name;
 };
 
 #endif

@@ -107,29 +107,6 @@ void GameObjectRenderer::Init()
 
 void GameObjectRenderer::Render()
 {
-    float fov = 65.0f * 3.14159 / 180.0f;
-    float aspect_ratio = 480.0 / 640.0;
-
-    // these get mapped into the -1 to 1 range
-    // the rasterizer then controls which z values are visible
-    float zfar = 1000.0;
-    float znear = 1.0;
-
-    float a = -1 - ((2 * zfar * znear) / (znear - zfar));
-    float b = (2 * znear * zfar) / (znear - zfar);
-
-    Matrix4f perspectiveProjection = Matrix4f(1.0f / tanf(fov / 2.0f), 0, 0, 0,
-                                              0, 1 / (tanf(fov / 2.0f) * aspect_ratio), 0, 0,
-                                              0, 0, a, b,
-                                              0, 0, 1, 0);
-
-    Matrix4f translation(1, 0, 0, 0,
-                         0, 1, 0, 20,
-                         0, 0, 1, 15,
-                         0, 0, 0, 1);
-
-    Matrix4f view = perspectiveProjection * Camera::Instance()->GetMatrix() * translation;
-
     /*glBindBuffer(GL_ARRAY_BUFFER, m_staticVbo);
 
     Matrix4f staticTransformation;
@@ -192,6 +169,7 @@ void GameObjectRenderer::Render()
         negStartOffset.matrix[2][3] *= -1;
 
         Matrix4f finalTransform = position * negStartOffset * rotation * startOffset;
+        Matrix4f view = Camera::Instance()->GetMatrix();
 
         glUniformMatrix4fv(m_viewLocation, 1, GL_TRUE, &view.matrix[0][0]);
         glUniformMatrix4fv(m_transformationLocation, 1, GL_TRUE, &finalTransform.matrix[0][0]);

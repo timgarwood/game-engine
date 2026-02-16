@@ -38,5 +38,5 @@ BulletPhysicsDemo *BulletPhysicsDemo::Instance(void)
 
 void BulletPhysicsDemo::Init(void)
 {
-    DebugSceneFactory::Instance()->LoadScene("./debug/bullet-physics-demo.json");
+    DebugSceneFactory::Instance()->LoadScene("./debug/follow-test.json");
 }

@@ -6,28 +6,34 @@
                 "y": 20,
                 "z": -75
             },
-            "lookAt": {
-                "x": 270,
+            "forward": {
+                "x": 1,
                 "y": 0,
+                "z": 0
+            },
+            "up": {
+                "x": 0,
+                "y": 1,
                 "z": 0
             }
         },
         "gameObjects": [
             {
+                "name": "cameraTarget",
                 "pos": {
                     "x": 4.4,
                     "y": 50,
                     "z": 0
                 },
                 "dim": {
-                    "width": 10,
+                    "width": 1,
                     "height": 1,
                     "depth": 1
                 },
                 "rot": {
-                    "x": 45,
+                    "x": 0,
                     "y": 0,
-                    "z": 0,
+                    "z": 0
                 },
                 "color": {
                     "r": 1,
@@ -35,7 +41,7 @@
                     "b": 0
                 },
                 "phy": {
-                    "mass": 1,
+                    "mass": 0.8,
                     "isDynamic": true
                 }
             },
@@ -51,7 +57,7 @@
                     "depth": 1
                 },
                 "rot": {
-                    "x": 45,
+                    "x": 0,
                     "y": 0,
                     "z": 0
                 },
@@ -142,7 +148,7 @@
                     "mass": 0.0,
                     "isDynamic": false
                 }
-            },
+            }
         ]
     }
 }

@@ -87,7 +87,8 @@ set(INPUT_SOURCES
 
 set(CAMERA_SOURCES
     camera/camera.cpp
-    camera/fps-camera-controller.cpp)
+    camera/fps-camera-controller.cpp
+    camera/follow-camera-controller.cpp)
 
 set(GAME_SOURCES
     game/game-object.cpp
@@ -95,6 +96,7 @@ set(GAME_SOURCES
     game/game-object-renderer.cpp
     game/cube.cpp
     game/quad3d.cpp
+    game/simple-player-controller.cpp
     )
 
 set(SHADER_SOURCES 

@@ -2,6 +2,7 @@
 #define _GAME_WORLD_IF_H
 
 #include <vector>
+#include <string>
 
 class GameObjectIF;
 
@@ -12,6 +13,8 @@ public:
     virtual void RemoveObject(GameObjectIF *object) = 0;
 
     virtual std::vector<GameObjectIF *> GetObjects() = 0;
+
+    virtual GameObjectIF *GetObjectByName(const std::string &name) = 0;
 };
 
 #endif

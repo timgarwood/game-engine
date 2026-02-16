@@ -11,6 +11,17 @@ GameObject::GameObject(btCollisionShape *collisionShape)
     m_rigidBody = NULL;
     m_color = Vector3f(1, 1, 1);
     m_startRotation = Vector3f(0, 0, 0);
+    m_name = string();
+}
+
+void GameObject::SetName(const string &name)
+{
+    m_name = name;
+}
+
+string GameObject::GetName()
+{
+    return m_name;
 }
 
 const vector<Vector3f> &GameObject::GetVertices()
@@ -59,6 +70,62 @@ Vector3f GameObject::GetPosition()
                     bulletTransform.getOrigin()[2]);
 }
 
+Vector3f GameObject::GetForward()
+{
+    Vector3f forward;
+    btTransform bulletTransform;
+    m_rigidBody->getMotionState()->getWorldTransform(bulletTransform);
+
+    // transform a vector pointing at +z to get the new forward direction
+    btVector3 vec = bulletTransform(btVector3(0, 0, 1));
+    btVector3 origin = bulletTransform.getOrigin();
+
+    // applying the operator() function on bulletTransform adds in the origin
+    // but we just want the direction vector, so subtract tte origin
+    forward.x = vec[0] - origin[0];
+    forward.y = vec[1] - origin[1];
+    forward.z = vec[2] - origin[2];
+
+    return forward;
+}
+
+Vector3f GameObject::GetUp()
+{
+    Vector3f up;
+    btTransform bulletTransform;
+    m_rigidBody->getMotionState()->getWorldTransform(bulletTransform);
+
+    // transform a vector pointing at +y to get the new up direction
+    btVector3 vec = bulletTransform(btVector3(0, 1, 0));
+    btVector3 origin = bulletTransform.getOrigin();
+
+    // applying the operator() function on bulletTransform adds in the origin
+    // but we just want the direction vector, so subtract tte origin
+    up.x = vec[0] - origin[0];
+    up.y = vec[1] - origin[1];
+    up.z = vec[2] - origin[2];
+
+    return up;
+}
+
+Vector3f GameObject::GetRight()
+{
+    Vector3f right;
+    btTransform bulletTransform;
+    m_rigidBody->getMotionState()->getWorldTransform(bulletTransform);
+
+    // transform a vector pointing at +x to get the new right direction
+    btVector3 vec = bulletTransform(btVector3(1, 0, 0));
+    btVector3 origin = bulletTransform.getOrigin();
+
+    // applying the operator() function on bulletTransform adds in the origin
+    // but we just want the direction vector, so subtract tte origin
+    right.x = vec[0] - origin[0];
+    right.y = vec[1] - origin[1];
+    right.z = vec[2] - origin[2];
+
+    return right;
+}
 Matrix4f GameObject::GetRotation()
 {
     btTransform bulletTransform;
@@ -95,6 +162,7 @@ void GameObject::BuildRigidBody()
     // using motionstate is optional, it provides interpolation capabilities, and only synchronizes 'active' objects
     btDefaultMotionState *myMotionState = new btDefaultMotionState(startTransform);
     btRigidBody::btRigidBodyConstructionInfo rbInfo(mass, myMotionState, m_collisionShape, localInertia);
+    rbInfo.m_friction = 0.1f;
     m_rigidBody = new btRigidBody(rbInfo);
 }
 
@@ -117,4 +185,13 @@ Vector3f GameObject::GetColor()
 void GameObject::SetColor(Vector3f color)
 {
     m_color = color;
+}
+
+void GameObject::ApplyForce(Vector3f force)
+{
+    btVector3 vec;
+    vec[0] = force.x;
+    vec[1] = force.y;
+    vec[2] = force.z;
+    m_rigidBody->applyCentralImpulse(vec);
 }

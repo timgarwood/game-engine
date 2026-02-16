@@ -26,3 +26,7 @@ use the UCRT version of mingw for everything
 ## To build:
 #### - cmake .
 #### - ninja -v
+
+## Out of source builds
+#### - cd <build dir>
+#### - cmake /path/to/source/tree

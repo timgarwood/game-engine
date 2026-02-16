@@ -183,7 +183,7 @@ static void SetUpGrid()
     // place the player at the bottom row
     // looking at +z toward the center of the grid
     // put the player in the middle of a cell
-    s_playerPosition = Vector3f((2 * GRID_WIDTH / 3) + CELL_SIZE / 2.0f, 0, CELL_SIZE / 2.0f);
+    s_playerPosition = Vector3f((GRID_WIDTH / 2) + CELL_SIZE / 2.0f, 0, CELL_SIZE / 2.0f);
     s_playerDirection = Vector3f(0, 0, 1);
 
     // camera is rotated 90 degree from player direction
@@ -308,7 +308,7 @@ void Raycaster::Render()
         bool debug = false;
         if (s_renderCount == 1) // && (x == 0 || x == s_screenWidth - 1))
         {
-            //    debug = true;
+            debug = true;
         }
 
         // convert the x screen value to a camera
@@ -396,10 +396,8 @@ void Raycaster::Render()
             cellX = (int)rayX;
             cellZ = (int)rayZ;
 
-            // if (rayZ > 48)
-            // {
-            //     cout << "wait here" << endl;
-            // }
+            if (cellX < 0 || cellX >= GRID_WIDTH || cellZ < 0 || cellZ >= GRID_HEIGHT)
+                break;
 
             if (s_grid[cellX][cellZ] == WALL)
             {
