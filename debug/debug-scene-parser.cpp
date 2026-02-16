@@ -52,6 +52,36 @@ DebugSceneData DebugSceneParser::LoadDebugSceneData(const std::string &filename)
 
         godd.mass = gameObjectPhysNode["mass"].asFloat();
         godd.isDynamic = gameObjectPhysNode["isDynamic"].asBool();
+        // optional physics properties with sensible defaults
+        if (gameObjectPhysNode.isMember("friction"))
+            godd.friction = gameObjectPhysNode["friction"].asFloat();
+        else
+            godd.friction = 0.1f;
+
+        if (gameObjectPhysNode.isMember("restitution"))
+            godd.restitution = gameObjectPhysNode["restitution"].asFloat();
+        else
+            godd.restitution = 0.0f;
+
+        if (gameObjectPhysNode.isMember("linearDamping"))
+            godd.linearDamping = gameObjectPhysNode["linearDamping"].asFloat();
+        else
+            godd.linearDamping = 0.05f;
+
+        if (gameObjectPhysNode.isMember("angularDamping"))
+            godd.angularDamping = gameObjectPhysNode["angularDamping"].asFloat();
+        else
+            godd.angularDamping = 0.1f;
+
+        if (gameObjectPhysNode.isMember("rollingFriction"))
+            godd.rollingFriction = gameObjectPhysNode["rollingFriction"].asFloat();
+        else
+            godd.rollingFriction = 0.0f;
+
+        if (gameObjectPhysNode.isMember("spinningFriction"))
+            godd.spinningFriction = gameObjectPhysNode["spinningFriction"].asFloat();
+        else
+            godd.spinningFriction = 0.0f;
         godd.name = gameObjectNode["name"].asString();
 
         debugSceneData.gameObjectDebugData.push_back(godd);

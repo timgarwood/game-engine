@@ -45,5 +45,15 @@ void DebugSceneFactory::LoadScene(const string &filename)
         q3d->SetName(iter->name);
         GameWorld::Instance()->AddObject(q3d);
         BulletPhysicsEngine::Instance()->AddGameObject(q3d);
+        // apply parsed physics properties to the created rigid body
+        btRigidBody *rb = q3d->GetRigidBody();
+        if (rb != NULL)
+        {
+            rb->setFriction(iter->friction);
+            rb->setRestitution(iter->restitution);
+            rb->setDamping(iter->linearDamping, iter->angularDamping);
+            rb->setRollingFriction(iter->rollingFriction);
+            rb->setSpinningFriction(iter->spinningFriction);
+        }
     }
 }

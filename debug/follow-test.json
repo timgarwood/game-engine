@@ -41,7 +41,13 @@
                 },
                 "phy": {
                     "mass": 0.0,
-                    "isDynamic": false
+                    "isDynamic": false,
+                    "friction": 1.0,
+                    "restitution": 0.0,
+                    "linearDamping": 0.0,
+                    "angularDamping": 0.0,
+                    "rollingFriction": 0.0,
+                    "spinningFriction": 0.0
                 }
             },
             {
@@ -67,8 +73,14 @@
                     "b": 0
                 },
                 "phy": {
-                    "mass": 15,
-                    "isDynamic": true
+                    "mass": 4,
+                    "isDynamic": true,
+                    "friction": 0.6,
+                    "restitution": 0.0,
+                    "linearDamping": 0.05,
+                    "angularDamping": 0.1,
+                    "rollingFriction": 0.05,
+                    "spinningFriction": 0.05
                 }
             },
             {
@@ -94,7 +106,13 @@
                 },
                 "phy": {
                     "mass": 0.8,
-                    "isDynamic": true
+                    "isDynamic": true,
+                    "friction": 0.6,
+                    "restitution": 0.0,
+                    "linearDamping": 0.05,
+                    "angularDamping": 0.1,
+                    "rollingFriction": 0.05,
+                    "spinningFriction": 0.05
                 }
             }
         ]

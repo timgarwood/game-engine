@@ -19,6 +19,12 @@ struct GameObjectDebugData
     // physics properties
     float mass;
     bool isDynamic;
+    float friction;
+    float restitution;
+    float linearDamping;
+    float angularDamping;
+    float rollingFriction;
+    float spinningFriction;
 
     // color
     Vector3f color;
