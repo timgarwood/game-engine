@@ -6,7 +6,7 @@
 #include "sdl-event-dispatcher.h"
 #include "fps-camera-controller.h"
 #include "follow-camera-controller.h"
-#include "simple-player-controller.h"
+#include "vehicle-controller.h"
 #include "bullet-physics-engine.h"
 #include "bullet-physics-demo.h"
 #include "game-object-renderer.h"
@@ -20,7 +20,7 @@ int main(int argc, char **argv)
     SDLEventDispatcher::Instance();
     GraphicsEngine *g = GraphicsEngine::Instance();
     FollowCameraController::Instance();
-    SimplePlayerController::Instance();
+    VehicleController::Instance();
     // FPSCameraController::Instance();
     BulletPhysicsDemo *bpd = BulletPhysicsDemo::Instance();
     GameObjectRenderer *gor = GameObjectRenderer::Instance();
@@ -30,7 +30,7 @@ int main(int argc, char **argv)
     GameObjectIF *cameraTarget = GameWorld::Instance()->GetObjectByName("cameraTarget");
     assert(cameraTarget != NULL);
     FollowCameraController::Instance()->SetTarget(cameraTarget);
-    SimplePlayerController::Instance()->SetTarget(cameraTarget);
+    VehicleController::Instance()->SetTarget(cameraTarget);
 
     e->MainLoop();
 

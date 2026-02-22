@@ -97,6 +97,7 @@ set(GAME_SOURCES
     game/cube.cpp
     game/quad3d.cpp
     game/simple-player-controller.cpp
+    game/vehicle-controller.cpp
     )
 
 set(SHADER_SOURCES 
