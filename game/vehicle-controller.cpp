@@ -92,6 +92,61 @@ void VehicleController::KeyUp(char key)
     }
 }
 
+void VehicleController::ClampRotation(btRigidBody *rb)
+{
+    // clamp pitch & roll to ±30 degrees to prevent excessive tipping
+    btTransform trans;
+    if (rb->getMotionState())
+        rb->getMotionState()->getWorldTransform(trans);
+    else
+        trans = rb->getCenterOfMassTransform();
+
+    btMatrix3x3 basis = trans.getBasis();
+    btScalar yaw, pitch, roll;
+    basis.getEulerZYX(yaw, pitch, roll); // yaw(Z), pitch(Y), roll(X)
+
+    const btScalar MAX_ANGLE = SIMD_PI / 6.0f; // 30 degrees
+    bool changed = false;
+    if (yaw > MAX_ANGLE)
+    {
+        yaw = MAX_ANGLE;
+        changed = true;
+    }
+    if (yaw < -MAX_ANGLE)
+    {
+        yaw = -MAX_ANGLE;
+        changed = true;
+    }
+    if (roll > MAX_ANGLE)
+    {
+        roll = MAX_ANGLE;
+        changed = true;
+    }
+    if (roll < -MAX_ANGLE)
+    {
+        roll = -MAX_ANGLE;
+        changed = true;
+    }
+
+    if (changed)
+    {
+        btMatrix3x3 newBasis;
+        newBasis.setEulerZYX(yaw, pitch, roll);
+        trans.setBasis(newBasis);
+        rb->setCenterOfMassTransform(trans);
+        if (rb->getMotionState())
+            rb->getMotionState()->setWorldTransform(trans);
+
+        // reduce angular velocity around body X (roll) and Y (pitch) so it doesn't immediately exceed limits again
+        btVector3 ang = rb->getAngularVelocity();
+        btVector3 localAng = basis.transpose() * ang; // convert to body-local
+        localAng.setX(0);
+        localAng.setY(0);
+        btVector3 newAng = basis * localAng;
+        rb->setAngularVelocity(newAng);
+    }
+}
+
 // Frame update: simple vehicle-like behaviour by adjusting velocities
 FrameCallbackResult VehicleController::NextFrame()
 {
@@ -107,7 +162,7 @@ FrameCallbackResult VehicleController::NextFrame()
     }
 
     // parameters
-    const float MAX_SPEED = 10.0f; // m/s
+    const float MAX_SPEED = 30.0f; // m/s
     const float MAX_REVERSE = 4.0f;
     const float STEER_RATE = 3.5f;   // angular velocity factor
     const float BRAKE_FACTOR = 0.8f; // velocity scaling when braking
@@ -139,7 +194,7 @@ FrameCallbackResult VehicleController::NextFrame()
         // apply a lateral impulse opposite to the velocity to simulate friction and prevent sliding
         btVector3 latVel = vel - forward * currSpeed;
         btVector3 latImpulse = -latVel * mass;
-        rb->applyCentralImpulse(latImpulse * 0.8f);
+        rb->applyCentralImpulse(latImpulse);
     }
     // m_lastSteeringImpulse.length() > 0.001f)
     // {
@@ -169,41 +224,7 @@ FrameCallbackResult VehicleController::NextFrame()
         rb->setLinearVelocity(newVel);
     }
 
-    // clamp pitch & roll to ±30 degrees to prevent excessive tipping
-    btTransform trans;
-    if (rb->getMotionState())
-        rb->getMotionState()->getWorldTransform(trans);
-    else
-        trans = rb->getCenterOfMassTransform();
-
-    btMatrix3x3 basis = trans.getBasis();
-    btScalar yaw, pitch, roll;
-    basis.getEulerZYX(yaw, pitch, roll); // yaw(Z), pitch(Y), roll(X)
-
-    const btScalar MAX_ANGLE = SIMD_PI / 6.0f; // 30 degrees
-    bool changed = false;
-    if (pitch > MAX_ANGLE) { pitch = MAX_ANGLE; changed = true; }
-    if (pitch < -MAX_ANGLE) { pitch = -MAX_ANGLE; changed = true; }
-    if (roll > MAX_ANGLE) { roll = MAX_ANGLE; changed = true; }
-    if (roll < -MAX_ANGLE) { roll = -MAX_ANGLE; changed = true; }
-
-    if (changed)
-    {
-        btMatrix3x3 newBasis;
-        newBasis.setEulerZYX(yaw, pitch, roll);
-        trans.setBasis(newBasis);
-        rb->setCenterOfMassTransform(trans);
-        if (rb->getMotionState())
-            rb->getMotionState()->setWorldTransform(trans);
-
-        // reduce angular velocity around body X (roll) and Y (pitch) so it doesn't immediately exceed limits again
-        btVector3 ang = rb->getAngularVelocity();
-        btVector3 localAng = basis.transpose() * ang; // convert to body-local
-        localAng.setX(0);
-        localAng.setY(0);
-        btVector3 newAng = basis * localAng;
-        rb->setAngularVelocity(newAng);
-    }
+    // ClampRotation(rb);
 
     return CONTINUE;
 }

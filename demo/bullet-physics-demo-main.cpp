@@ -11,6 +11,8 @@
 #include "bullet-physics-demo.h"
 #include "game-object-renderer.h"
 #include "game-world.h"
+#include "frame-rate-limiter.h"
+#include "fps-renderer.h"
 #include <cassert>
 
 int main(int argc, char **argv)
@@ -24,6 +26,8 @@ int main(int argc, char **argv)
     // FPSCameraController::Instance();
     BulletPhysicsDemo *bpd = BulletPhysicsDemo::Instance();
     GameObjectRenderer *gor = GameObjectRenderer::Instance();
+    FrameRateLimiter *frl = FrameRateLimiter::Instance();
+    FpsRenderer *fps_renderer = FpsRenderer::Instance();
 
     e->Init();
 

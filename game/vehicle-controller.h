@@ -24,6 +24,8 @@ private:
     bool m_brake;
     btVector3 m_lastSteeringImpulse;
     btVector3 m_lastCentralImpulse;
+
+    void ClampRotation(btRigidBody *rb);
 };
 
 #endif

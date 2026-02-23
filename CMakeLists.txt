@@ -69,6 +69,8 @@ endif()
 
 set(ENGINE_SOURCES 
     engine/src/engine.cpp
+    engine/src/frame-rate-limiter.cpp
+    engine/src/fps-renderer.cpp
 )
 
 set(MATH_SOURCES math/matrix.cpp
