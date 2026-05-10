@@ -141,7 +141,8 @@ set(ENGINE_INCLUDES
 set(BULLET_INCLUDES
     D:/msys64/ucrt64/include/bullet
     D:/msys64/ucrt64/include/bullet/LinearMath
-    D:/msys64/ucrt64/include/bullet/src/LinearMath)
+    D:/msys64/ucrt64/include/bullet/src/LinearMath
+    D:/msys64/ucrt64/include/bullet/BulletDynamics/Vehicle)
 
 add_executable(engine ${ENGINE_SOURCES} ${DEBUG_SOURCES} ${PHYSICS_SOURCES} ${MATH_SOURCES} ${GRAPHICS_SOURCES} ${INPUT_SOURCES} ${CAMERA_SOURCES} ${DEMO_SOURCES} ${FILE_SOURCES} ${SHADER_SOURCES} ${GAME_SOURCES})
 

@@ -26,6 +26,11 @@ private:
     btVector3 m_lastCentralImpulse;
 
     void ClampRotation(btRigidBody *rb);
+
+    // Vehicle
+    btRaycastVehicle *m_vehicle;
+    bool m_vehicleInitialized;
+    void InitVehicle();
 };
 
 #endif

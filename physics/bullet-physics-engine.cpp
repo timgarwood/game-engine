@@ -2,6 +2,7 @@
 #include "btBulletDynamicsCommon.h"
 #include "engine-api.h"
 #include "game-object-if.h"
+#include "btRaycastVehicle.h"
 
 BulletPhysicsEngine *BulletPhysicsEngine::instance = NULL;
 
@@ -31,11 +32,19 @@ BulletPhysicsEngine::BulletPhysicsEngine()
     dynamicsWorld = new btDiscreteDynamicsWorld(dispatcher, overlappingPairCache, solver, collisionConfiguration);
 
     dynamicsWorld->setGravity(btVector3(0, -10, 0));
+
+    m_vehicle = nullptr;
 }
 
 FrameCallbackResult BulletPhysicsEngine::NextFrame()
 {
     dynamicsWorld->stepSimulation(1.0f / 60.0f, 10);
+
+    // Update vehicle if present
+    if (m_vehicle)
+    {
+        // Vehicle updates are handled by Bullet
+    }
 
     // print njpositions of all objects
     /*for (int j = dynamicsWorld->getNumCollisionObjects() - 1; j >= 0; j--)
@@ -64,4 +73,20 @@ void BulletPhysicsEngine::AddGameObject(GameObjectIF *gameObject)
     {
         dynamicsWorld->addRigidBody(gameObject->GetRigidBody());
     }
+}
+
+void BulletPhysicsEngine::AddVehicle(btRaycastVehicle *vehicle)
+{
+    m_vehicle = vehicle;
+    dynamicsWorld->addVehicle(vehicle);
+}
+
+btRaycastVehicle *BulletPhysicsEngine::GetVehicle()
+{
+    return m_vehicle;
+}
+
+btDiscreteDynamicsWorld *BulletPhysicsEngine::GetWorld()
+{
+    return dynamicsWorld;
 }

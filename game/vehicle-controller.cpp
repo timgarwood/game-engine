@@ -4,6 +4,7 @@
 #include "engine-api.h"
 #include "btBulletDynamicsCommon.h"
 #include <algorithm>
+#include "bullet-physics-engine.h"
 
 using namespace std;
 
@@ -32,6 +33,9 @@ VehicleController::VehicleController()
     m_brake = false;
     m_lastSteeringImpulse = btVector3(0, 0, 0);
 
+    m_vehicle = nullptr;
+    m_vehicleInitialized = false;
+
     SDLEventDispatcher::Instance()->RegisterForKeyDown(vehicle_controller_key_down);
     SDLEventDispatcher::Instance()->RegisterForKeyUp(vehicle_controller_key_up);
     engine_register_frame_callback(vehicle_controller_frame);
@@ -50,6 +54,66 @@ VehicleController *VehicleController::Instance()
 void VehicleController::SetTarget(GameObjectIF *target)
 {
     m_target = target;
+
+    InitVehicle();
+}
+void VehicleController::InitVehicle()
+{
+    if (m_vehicleInitialized || m_target == nullptr)
+        return;
+
+    btRigidBody *chassis = m_target->GetRigidBody();
+    btDiscreteDynamicsWorld *world = BulletPhysicsEngine::Instance()->GetWorld();
+
+    // Vehicle tuning
+    btRaycastVehicle::btVehicleTuning tuning;
+
+    /*
+    tuning.m_suspensionStiffness = 20.0f;
+    tuning.m_suspensionCompression = 4.0f;
+    tuning.m_suspensionDamping = 2.3f;
+    tuning.m_maxSuspensionTravelCm = 500.0f;
+    tuning.m_maxSuspensionForce = 6000.0f;
+    tuning.m_frictionSlip = 10.5f;
+    */
+
+    btVehicleRaycaster *raycaster = new btDefaultVehicleRaycaster(world);
+    m_vehicle = new btRaycastVehicle(tuning, chassis, raycaster);
+    // world->addVehicle(m_vehicle);
+    BulletPhysicsEngine::Instance()->AddVehicle(m_vehicle);
+
+    // Set coordinate system (Y up, X right, Z forward)
+    m_vehicle->setCoordinateSystem(0, 1, 2);
+
+    // Add 4 wheels (simple box car)
+    btVector3 wheelDirectionCS0(0, -1, 0); // down
+    btVector3 wheelAxleCS(1, 0, 0);        // right
+    float suspensionRestLength = 0.6f;
+    float wheelRadius = 0.5f;
+
+    // Chassis dimensions
+    btTransform chassisTrans = chassis->getWorldTransform();
+    btVector3 chassisPos = chassisTrans.getOrigin();
+    float width = 1.0f, height = 0.5f, length = 2.0f;
+
+    // Front left
+    m_vehicle->addWheel(
+        chassisPos + btVector3(-width, -height, length),
+        wheelDirectionCS0, wheelAxleCS, suspensionRestLength, wheelRadius, tuning, true);
+    // Front right
+    m_vehicle->addWheel(
+        chassisPos + btVector3(width, -height, length),
+        wheelDirectionCS0, wheelAxleCS, suspensionRestLength, wheelRadius, tuning, true);
+    // Rear left
+    m_vehicle->addWheel(
+        chassisPos + btVector3(-width, -height, -length),
+        wheelDirectionCS0, wheelAxleCS, suspensionRestLength, wheelRadius, tuning, false);
+    // Rear right
+    m_vehicle->addWheel(
+        chassisPos + btVector3(width, -height, -length),
+        wheelDirectionCS0, wheelAxleCS, suspensionRestLength, wheelRadius, tuning, false);
+
+    m_vehicleInitialized = true;
 }
 
 void VehicleController::KeyDown(char key)
@@ -150,81 +214,41 @@ void VehicleController::ClampRotation(btRigidBody *rb)
 // Frame update: simple vehicle-like behaviour by adjusting velocities
 FrameCallbackResult VehicleController::NextFrame()
 {
-    if (m_target == NULL)
-    {
+    if (!m_vehicleInitialized || m_vehicle == nullptr)
         return CONTINUE;
-    }
 
-    btRigidBody *rb = m_target->GetRigidBody();
-    if (rb == NULL)
+    // Vehicle control
+    const float ENGINE_FORCE = 1500.0f;
+    const float BRAKE_FORCE = 100.0f;
+    const float STEERING_CLAMP = 0.4f;
+
+    // Apply engine force and brake to all wheels
+    for (int i = 0; i < m_vehicle->getNumWheels(); ++i)
     {
-        return CONTINUE;
+        if (m_brake)
+            m_vehicle->setBrake(BRAKE_FORCE, i);
+        else
+            m_vehicle->setBrake(0.0f, i);
+
+        // Rear wheels: apply engine force
+        if (!m_vehicle->getWheelInfo(i).m_bIsFrontWheel)
+        {
+            float force = m_throttle * ENGINE_FORCE;
+            m_vehicle->applyEngineForce(force, i);
+        }
+        else
+        {
+            m_vehicle->applyEngineForce(0.0f, i);
+        }
     }
 
-    // parameters
-    const float MAX_SPEED = 30.0f; // m/s
-    const float MAX_REVERSE = 4.0f;
-    const float STEER_RATE = 3.5f;   // angular velocity factor
-    const float BRAKE_FACTOR = 0.8f; // velocity scaling when braking
-
-    // get forward vector
-    Vector3f fwd = m_target->GetForward();
-    fwd.Normalize();
-
-    btVector3 forward(fwd.x, fwd.y, fwd.z);
-
-    btVector3 vel = rb->getLinearVelocity();
-    float currSpeed = vel.dot(forward);
-
-    float desiredSpeed = 0.0f;
-    if (m_throttle > 0.0f)
+    // Steering: apply to front wheels
+    float steering = m_steering * STEERING_CLAMP;
+    for (int i = 0; i < m_vehicle->getNumWheels(); ++i)
     {
-        desiredSpeed = m_throttle * MAX_SPEED;
+        if (m_vehicle->getWheelInfo(i).m_bIsFrontWheel)
+            m_vehicle->setSteeringValue(steering, i);
     }
-    else if (m_throttle < 0.0f)
-    {
-        desiredSpeed = m_throttle * MAX_REVERSE;
-    }
-
-    float invMass = rb->getInvMass();
-    float mass = (invMass > 0.0f) ? (1.0f / invMass) : 0.0f;
-
-    if (m_steering > 0.001f || m_steering < -0.001f)
-    {
-        // apply a lateral impulse opposite to the velocity to simulate friction and prevent sliding
-        btVector3 latVel = vel - forward * currSpeed;
-        btVector3 latImpulse = -latVel * mass;
-        rb->applyCentralImpulse(latImpulse);
-    }
-    // m_lastSteeringImpulse.length() > 0.001f)
-    // {
-    // counteract last frame's steering impulse to prevent it from accumulating
-    //     rb->applyTorqueImpulse(-m_lastSteeringImpulse * 0.5f);
-    // }
-
-    // steering: apply a yaw impulse proportional to steering and current forward speed
-    float speedFactor = min((float)fabs(currSpeed) / MAX_SPEED, 1.0f);
-    float desiredYawVel = m_steering * STEER_RATE * speedFactor;
-    btVector3 angVel = rb->getAngularVelocity();
-    float yawError = desiredYawVel - angVel.getY();
-    btVector3 torqueImpulse(0, yawError * mass * 0.02f, 0);
-    rb->applyTorqueImpulse(torqueImpulse);
-    m_lastSteeringImpulse = torqueImpulse;
-
-    // apply impulse to reach desired forward speed (simple P-control)
-    float speedError = desiredSpeed - currSpeed;
-    btVector3 impulse = forward * (speedError * mass * 0.1f);
-    rb->applyCentralImpulse(impulse);
-    m_lastCentralImpulse = impulse;
-
-    // braking: damp linear velocity when braking
-    if (m_brake)
-    {
-        btVector3 newVel = rb->getLinearVelocity() * BRAKE_FACTOR;
-        rb->setLinearVelocity(newVel);
-    }
-
-    // ClampRotation(rb);
 
     return CONTINUE;
 }

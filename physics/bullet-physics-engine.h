@@ -9,6 +9,7 @@ class btBroadphaseInterface;
 class btSequentialImpulseConstraintSolver;
 class btDiscreteDynamicsWorld;
 class GameObjectIF;
+class btRaycastVehicle;
 
 class BulletPhysicsEngine
 {
@@ -19,6 +20,11 @@ public:
     FrameCallbackResult NextFrame();
     static BulletPhysicsEngine *Instance();
 
+    // Vehicle support
+    void AddVehicle(btRaycastVehicle *vehicle);
+    btRaycastVehicle *GetVehicle();
+    btDiscreteDynamicsWorld *GetWorld();
+
 private:
     BulletPhysicsEngine();
     static BulletPhysicsEngine *instance;
@@ -28,6 +34,8 @@ private:
     btBroadphaseInterface *overlappingPairCache;
     btSequentialImpulseConstraintSolver *solver;
     btDiscreteDynamicsWorld *dynamicsWorld;
+
+    btRaycastVehicle *m_vehicle;
 };
 
 #endif
