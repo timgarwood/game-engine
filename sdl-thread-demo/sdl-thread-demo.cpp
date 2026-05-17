@@ -27,6 +27,10 @@ int main(int argc, char *argv[])
 
     Callback cb1(&queue, callback_1, (void *)3);
     cb1.Send((void *)5);
+    Callback cb2(&queue, callback_1, (void *)4);
+    cb2.Send((void *)5);
+    Callback cb3(&queue, callback_1, (void *)5);
+    cb3.Send((void *)5);
 
     int i = 0;
     while (i < 10)

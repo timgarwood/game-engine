@@ -1,10 +1,11 @@
 #ifndef _I_ENGINE_TASK_FACTORY_H
 #define _I_ENGINE_TASK_FACTORY_H
 
-class IEngineTask;
-
 #include <functional>
-typedef std::function<int(void*)> EngineTaskFunction;
+
+typedef std::function<int(void *)> EngineTaskFunction;
+
+class IEngineTask;
 
 class IEngineTaskFactory
 {

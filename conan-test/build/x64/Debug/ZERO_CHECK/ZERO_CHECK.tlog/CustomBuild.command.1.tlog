@@ -1,0 +1,10 @@
+^D:\GAME-ENGINE\CONAN-TEST\BUILD\CMAKEFILES\8E3C1FF103ED441080B6933F5B0B1BC9\GENERATE.STAMP.RULE
+setlocal
+C:\Users\tim\.conan2\p\cmake98309fcbb52ab\p\bin\cmake.exe -SD:/game-engine/conan-test -BD:/game-engine/conan-test/build --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file D:/game-engine/conan-test/build/conantest.sln
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd
